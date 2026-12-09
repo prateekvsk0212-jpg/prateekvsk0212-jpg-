@@ -431,7 +431,7 @@ h2{color:#00e5ff!important;text-shadow:0 0 12px #00e5ff55;letter-spacing:2px}
 <option value="ja-JP">Japanese</option>
 <option value="zh-CN">Chinese</option>
 </select>
-<input id="photo" type="file" accept="image/*" capture="environment" hidden><input id="galleryPhoto" type="file" accept="image/*" hidden><input id="video" type="file" accept="video/*" hidden><input id="anyFile" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" hidden>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" multiple hidden><input id="galleryPhoto" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><input id="video" type="file" accept="video/*" hidden><input id="anyFile" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" hidden>
 <button type="button" id="photoBtn" title="Attach photo">📎</button>
 <button type="button" id="voiceBtn">🎤</button>
 <button type="button" id="liveTalkBtn" title="Start Live Talk">🎙</button><button type="submit" id="sendBtn">➤</button></div></form><div id="plusMenu" hidden>
@@ -647,6 +647,13 @@ function markdownToHtml(value) {
 }
 
 function addMessage(role, text, historyIndex = null) {
+  let imagePaths = [];
+  const imageMarker = text.match(/\n\[AUGUST_IMAGES:(\[.*?\])\]\s*$/s);
+  if (imageMarker) {
+    try { imagePaths = JSON.parse(imageMarker[1]); } catch {}
+    text = text.replace(imageMarker[0], "").trim();
+  }
+
   text = String(text || "").replace(/^\s*\|[\s|:-]+\|\s*$/gm, "").trim();
   const div = document.createElement("div");
   div.className = "msg " + (role === "user" ? "user" : "ai");
@@ -696,6 +703,23 @@ function addMessage(role, text, historyIndex = null) {
 
   }
 
+
+  if (imagePaths.length && sb) {
+    const imageBox = document.createElement("div");
+    imageBox.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:10px";
+    div.appendChild(imageBox);
+    Promise.all(imagePaths.map(async path => {
+      const { data, error } = await sb.storage.from("august-chat-images")
+        .createSignedUrl(path, 3600);
+      if (error || !data?.signedUrl) return;
+      const img = document.createElement("img");
+      img.src = data.signedUrl;
+      img.alt = "Chat attachment";
+      img.loading = "lazy";
+      img.style.cssText = "max-width:min(220px,100%);max-height:220px;object-fit:contain;border-radius:12px";
+      imageBox.appendChild(img);
+    }));
+  }
   messages.appendChild(div);
   messages.scrollTop = messages.scrollHeight;
 }
@@ -787,70 +811,102 @@ async function extractVideoFrames(file) {
   }
 }
 
+
 document.getElementById("form").addEventListener("submit", async event => {
   event.preventDefault();
   const input = document.getElementById("message");
   let message = input.value.trim();
-  const photo = document.getElementById("photo").files[0];
+  const photoInput = document.getElementById("photo");
+  const photos = [...photoInput.files];
   const videoFile = document.getElementById("video").files[0];
   const textFile = document.getElementById("anyFile").files[0];
-  const maxSize = 30 * 1024 * 1024;
+  const maxSize = 10 * 1024 * 1024;
 
-  if (!message && !photo && !videoFile && !textFile) {
-    statusText.textContent = "Apna sawal likho ya attachment select karo.";
+  if (!message && !photos.length && !videoFile && !textFile) {
+    statusText.textContent = "Apna sawal ya attachment select karo.";
     return;
   }
-
-  for (const f of [photo, videoFile, textFile].filter(Boolean)) {
+  if (photos.length > 5) {
+    statusText.textContent = "Ek baar mein maximum 5 photos select karo.";
+    return;
+  }
+  for (const f of photos) {
     if (f.size > maxSize) {
+      statusText.textContent = f.name + " 10 MB limit se bada hai.";
+      return;
+    }
+    if (!["image/jpeg","image/png","image/webp"].includes(f.type)) {
+      statusText.textContent = "Sirf JPG, PNG aur WEBP photos supported hain.";
+      return;
+    }
+  }
+  for (const f of [videoFile, textFile].filter(Boolean)) {
+    if (f.size > 30 * 1024 * 1024) {
       statusText.textContent = f.name + " 30 MB limit se bada hai.";
       return;
     }
   }
 
   if (!message) {
-    message = photo ? "Is photo ko dekho aur batao ismein kya hai."
+    message = photos.length ? "In sabhi photos ko dekho aur batao inmein kya hai."
       : videoFile ? "Is video ka analysis karo."
       : "Please analyze this file.";
   }
 
-  let image = "";
+  let images = [];
+  let imagePaths = [];
   let videoFrames = [];
   let fileText = "";
 
   try {
-    if (photo) {
-      image = await new Promise((resolve, reject) => {
+    if (photos.length) {
+      const { data: sessionData } = await sb.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) throw new Error("Please login again.");
+
+      for (const file of photos) {
+        statusText.textContent = "Photos upload ho rahi hain...";
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = user.id + "/" + crypto.randomUUID() + "-" + safeName;
+        const { error } = await sb.storage.from("august-chat-images")
+          .upload(path, file, { contentType: file.type, upsert: false });
+        if (error) throw error;
+        imagePaths.push(path);
+      }
+
+      images = await Promise.all(photos.map(file => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
         reader.onerror = reject;
-        reader.readAsDataURL(photo);
-      });
+        reader.readAsDataURL(file);
+      })));
     }
+
     if (videoFile) {
       statusText.textContent = "Video frames prepare ho rahe hain...";
       videoFrames = await extractVideoFrames(videoFile);
     }
+
     if (textFile) {
       const ext = textFile.name.split(".").pop().toLowerCase();
-      if (!["txt","md","csv","json"].includes(ext)) {
+      if (!["txt","md","csv","json"].includes(ext))
         throw new Error("TXT, MD, CSV aur JSON files supported hain.");
-      }
       const fullText = await textFile.text();
       fileText = fullText.slice(0, 100000);
-      if (fullText.length > 100000) {
-        statusText.textContent = "File badi hai; pehle 100,000 characters analyze honge.";
-      }
     }
   } catch (error) {
     statusText.textContent = "Attachment error: " + error.message;
     return;
   }
 
-  const names = [photo,videoFile,textFile].filter(Boolean).map(f=>f.name);
-  addMessage("user", message + (names.length ? "\n[Attachment: "+names.join(", ")+"]" : ""));
+  const names = [...photos, videoFile, textFile].filter(Boolean).map(f => f.name);
+  const displayText = message + (names.length ? "\n[Attachment: " + names.join(", ") + "]" : "")
+    + (imagePaths.length ? "\n[AUGUST_IMAGES:" + JSON.stringify(imagePaths) + "]" : "");
+
+  addMessage("user", displayText);
   input.value = "";
-  document.getElementById("photo").value = "";
+  photoInput.value = "";
+  document.getElementById("galleryPhoto").value = "";
   document.getElementById("video").value = "";
   document.getElementById("anyFile").value = "";
   statusText.textContent = "August AI is analyzing...";
@@ -859,7 +915,7 @@ document.getElementById("form").addEventListener("submit", async event => {
     const res = await apiFetch("/api/chat", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({message,image,videoFrames,fileText})
+      body: JSON.stringify({ message, images, imagePaths, videoFrames, fileText })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Request failed");
@@ -868,7 +924,8 @@ document.getElementById("form").addEventListener("submit", async event => {
   } catch (error) {
     statusText.textContent = "Error: " + error.message;
   }
-});;
+});
+
 
 document.getElementById("delete").addEventListener("click", async () => {
   if (!confirm("Delete all saved chat history?")) return;
@@ -1111,6 +1168,59 @@ $("form").addEventListener("submit",()=>setTimeout(()=>{
    [...gallery.files].forEach(file=>dt.items.add(file));
    photo.files=dt.files;
    photo.dispatchEvent(new Event("change",{bubbles:true}));
+ });
+})();
+</script>
+
+<style id="AUGUST_PHOTO_X_STYLE">
+#attachmentPreview{display:flex;flex-wrap:wrap;gap:10px;padding:10px;margin:6px 0;background:#20242a;border-radius:14px}
+.aug-photo-card{position:relative;width:85px;height:80px}
+.aug-photo-card img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.aug-photo-card button{position:absolute;right:-7px;top:-7px;width:25px;height:25px;border:0;border-radius:50%;background:#e53935;color:white;font-size:20px;line-height:25px;padding:0}
+</style>
+<script id="AUGUST_PHOTO_X_SCRIPT">
+(()=>{
+ const photo=document.getElementById('photo');
+ const gallery=document.getElementById('galleryPhoto');
+ const preview=document.getElementById('attachmentPreview');
+ const form=document.getElementById('form');
+ if(!photo||!gallery||!preview)return;
+ let selected=[],urls=[];
+ function save(){
+  const dt=new DataTransfer();
+  selected.forEach(f=>dt.items.add(f));
+  photo.files=dt.files;
+ }
+ function render(){
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  preview.replaceChildren();
+  preview.hidden=!selected.length;
+  selected.forEach((f,i)=>{
+   const card=document.createElement('div');card.className='aug-photo-card';
+   const img=document.createElement('img');
+   const url=URL.createObjectURL(f);urls.push(url);img.src=url;
+   card.append(img);
+   const x=document.createElement('button');
+   x.type='button';x.textContent='×';x.title='Remove photo';
+   x.onclick=()=>{selected.splice(i,1);save();render();};
+   card.append(x);preview.append(card);
+  });
+ }
+ photo.onchange=()=>{
+  const incoming=Array.from(photo.files||[]);
+  if(!incoming.length)return;
+  if(incoming.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024)){
+   alert('JPG, PNG or WEBP photos up to 10 MB only.');
+   save();return;
+  }
+  if(selected.length+incoming.length>5){
+   alert('Maximum 5 photos allowed.');
+   save();return;
+  }
+  selected.push(...incoming);save();render();
+ };
+ form?.addEventListener('submit',()=>{
+  setTimeout(()=>{selected=[];render();},700);
  });
 })();
 </script>
