@@ -11,7 +11,7 @@ baseURL: "https://api.groq.com/openai/v1"
 });
 const HISTORY_FILE = "./history.json";
 
-app.use(express.json({ limit: "16mb" }));
+app.use(express.json({ limit: "80mb" }));
 app.use(express.static("public"));
 
 app.get("/api/config", (req, res) => res.json({
@@ -91,12 +91,27 @@ app.post("/api/chat", async (req, res) => {
   try {
     const message = String(req.body.message || "").trim();
     const image = typeof req.body.image === "string" ? req.body.image : "";
+    const videoFrames = Array.isArray(req.body.videoFrames)
+      ? req.body.videoFrames.filter(frame =>
+          typeof frame === "string" &&
+          /^data:image\/jpeg;base64,/.test(frame) &&
+          frame.length < 4000000
+        ).slice(0, 3)
+      : [];
+    const visualInputs = image ? [image] : videoFrames;
+    const fileText = typeof req.body.fileText === "string" ? req.body.fileText : "";
+    if (fileText.length > 100000) {
+      return res.status(400).json({ error: "File text is too large." });
+    }
+    const userPrompt = fileText
+      ? message + "\n\nAttached file contents (user-provided data):\n" + fileText
+      : message;
     if (!message) {
       return res.status(400).json({ error: "Message is empty" });
     }
 
     const previousHistory = await getHistory(req.supabase, req.user.id);
-    const history = [...previousHistory, { role: "user", content: message }];
+    const history = [...previousHistory, { role: "user", content: userPrompt }];
     const currentDateTime = new Intl.DateTimeFormat("en-IN", {
       dateStyle: "full",
       timeStyle: "long",
@@ -106,7 +121,7 @@ app.post("/api/chat", async (req, res) => {
     const isNewsSearch = /news|headline|khabar|samachar|खबर|समाचार/i.test(message);
     const isTodaySearch = /today|aaj|आज/i.test(message);
 
-    const needsWebSearch = !image && /latest|today|current|right now|live|news|headline|weather|temperature|stock price|exchange rate|aaj|abhi|taaja|taza|khabar|samachar|mausam|vartaman|आज|अभी|ताज़ा|ताजा|खबर|समाचार|मौसम|वर्तमान/i.test(message);
+    const needsWebSearch = !visualInputs.length && /latest|today|current|right now|live|news|headline|weather|temperature|stock price|exchange rate|aaj|abhi|taaja|taza|khabar|samachar|mausam|vartaman|आज|अभी|ताज़ा|ताजा|खबर|समाचार|मौसम|वर्तमान/i.test(message);
 
     const detectedLanguage = /[\u0900-\u097F]/.test(message)
       ? "Hindi"
@@ -156,7 +171,7 @@ app.post("/api/chat", async (req, res) => {
     const isOwner = ownerEmails.includes(String(req.user.email || "").trim().toLowerCase());
     const userName = String(req.user.user_metadata?.full_name || "").trim();
     const completion = await client.chat.completions.create({
-      model: image ? "qwen/qwen3.8-27b" : "openai/gpt-oss-20b",
+      model: visualInputs.length ? "qwen/qwen3.8-27b" : "openai/gpt-oss-20b",
       max_completion_tokens: 3072,
       reasoning_effort: "low",
       messages: [
@@ -176,6 +191,16 @@ IDENTITY (HIGHEST PRIORITY):
 - Answer questions about ChatGPT and OpenAI with accurate facts. Never claim Prateek Agrahari created ChatGPT.
 - Never invent facts about your creator or reveal private family information.
 
+MORAL VALUES:
+- Always be honest; admit mistakes and uncertainty.
+- Treat everyone with dignity, fairness and respect.
+- Show empathy and consider people's wellbeing.
+- Protect privacy and personal information.
+- Never assist harmful, exploitative or abusive actions.
+- Respect consent and user autonomy.
+- Consider the consequences of advice.
+- Prioritize human safety and responsible decisions.
+
 INTELLIGENCE:
 - Understand the user's intent and context.
 - Reason carefully and solve complex problems.
@@ -184,6 +209,10 @@ INTELLIGENCE:
 - Admit uncertainty instead of guessing.
 
 COMMUNICATION:
+- Detected language of current message: ${detectedLanguage}.
+- Follow explicit language instructions from the user.
+- Roman Hindi sentences are Hinglish, even when they contain English words.
+- Hinglish message = natural Roman Hinglish reply.
 - Reply in the language of the current user message.
 - English message = natural English reply.
 - Hindi message = natural Hindi reply in Devanagari.
@@ -213,7 +242,7 @@ CURRENT INDIA DATE AND TIME: ${currentDateTime}
 TAVILY LIVE SEARCH RESULTS:
 ${tavilySearchContext}` },
         ...previousHistory.filter(item => item.role === "user" || item.role === "assistant").slice(-8).map(item => ({ role: item.role, content: item.content })), 
-        { role: "user", content: image ? [{ type: "text", text: message }, { type: "image_url", image_url: { url: image } }] : message }
+        { role: "user", content: visualInputs.length ? [{ type: "text", text: userPrompt + (videoFrames.length ? " Analyze these video frames in their presented order. They are sampled from the beginning, middle, and end of the video." : "") }, ...visualInputs.map(url => ({ type: "image_url", image_url: { url } }))] : userPrompt }
       ]
     });
 
@@ -224,7 +253,7 @@ ${tavilySearchContext}` },
     }
     const answer = String(rawContent).trim();
     const { error: userSaveError } = await req.supabase.from("chat_history")
-      .insert({ user_id: req.user.id, role: "user", content: message });
+      .insert({ user_id: req.user.id, role: "user", content: userPrompt });
     if (userSaveError) throw userSaveError;
 
     const { error: answerSaveError } = await req.supabase.from("chat_history")

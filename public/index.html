@@ -114,6 +114,281 @@ h2{color:#00e5ff!important;text-shadow:0 0 12px #00e5ff55;letter-spacing:2px}
 #authPanel input{box-sizing:border-box;width:100%;padding:13px;margin:8px 0;background:#20242a;color:white;border:1px solid #343b44;border-radius:8px}
 #authPanel button{padding:11px;margin-top:10px;background:#202a30;color:#00e5ff;border:1px solid #00bcd4;border-radius:8px}
 #authPanel p{color:#00d9ef}
+
+#messages{height:68vh!important;min-height:300px}
+#form{display:block!important;padding:10px!important}
+.composeRow{display:flex;align-items:flex-end;gap:7px}
+#message{flex:1!important;min-width:0!important;min-height:46px!important;max-height:180px!important;resize:none!important;overflow-y:auto!important;box-sizing:border-box!important}
+#plusBtn,#sendBtn,#liveTalkBtn{width:42px!important;min-width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important}
+#photoBtn,#voiceBtn,#voiceLanguage{display:none!important}
+#attachmentPreview{padding:8px;margin:5px 0 10px;background:#20242a;border-radius:12px;color:#00e5ff}
+#attachmentPreview img{display:block;max-width:140px;max-height:110px;border-radius:8px;margin-bottom:5px}
+#plusMenu{display:flex;flex-wrap:wrap;gap:7px;padding:10px;background:#171a1f;border-radius:12px;margin-bottom:10px}
+#plusMenu[hidden]{display:none!important}
+#plusMenu button{padding:9px!important;font-size:13px!important}
+#bottomActions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#bottomActions button{padding:7px 11px!important;font-size:12px!important}
+#delete{margin:0!important}
+#selectDelete,#deleteSelected{display:none!important}
+@media(max-width:480px){#messages{height:66vh!important}.composeRow{gap:5px}}
+
+#selectDelete:not([hidden]),#deleteSelected:not([hidden]){
+ display:inline-block!important;
+ margin:8px 5px!important;
+}
+#selectDelete[hidden],#deleteSelected[hidden]{display:none!important}
+
+/* AUGUST AI - Premium floating composer */
+#chatArea{position:relative!important}
+#form{display:block!important;padding:10px!important;border-radius:28px!important}
+#form .composeRow{display:flex!important;align-items:flex-end!important;gap:10px!important}
+#form #message{
+  display:block!important;flex:1 1 auto!important;width:0!important;
+  min-width:0!important;min-height:54px!important;max-height:150px!important;
+  padding:14px!important;border:1px solid #343e49!important;
+  border-radius:18px!important;background:#20252c!important;
+  color:#fff!important;font-size:16px!important;line-height:1.5!important;
+  resize:none!important;overflow-y:auto!important;box-sizing:border-box!important;
+  grid-area:auto!important;order:0!important;
+}
+#form #message:focus{border-color:#00dff5!important;box-shadow:0 0 0 3px #00dff522!important}
+#form #plusBtn,#form #sendBtn,#form #liveTalkBtn{
+  flex:0 0 46px!important;width:46px!important;height:46px!important;
+  min-width:46px!important;border-radius:50%!important;
+  display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;font-size:22px!important;
+  transition:transform .2s ease,box-shadow .2s ease!important;
+}
+#form #plusBtn{background:#202a32!important;color:#00e5ff!important}
+#form #plusBtn.menu-open{transform:rotate(45deg)!important;box-shadow:0 0 16px #00dff566!important}
+#form #sendBtn{background:#00c9e5!important;color:#071116!important}
+#form #liveTalkBtn{background:#202a32!important;color:#00e5ff!important}
+#plusMenu{
+  position:absolute!important;z-index:100!important;
+  left:18px!important;bottom:125px!important;
+  width:min(285px,calc(100% - 55px))!important;
+  display:grid!important;grid-template-columns:1fr 1fr!important;
+  gap:9px!important;padding:13px!important;
+  border:1px solid #00cfe455!important;border-radius:21px!important;
+  background:linear-gradient(145deg,#202a33f5,#101419f7)!important;
+  box-shadow:0 14px 40px #0009,0 0 20px #00cfe422!important;
+  backdrop-filter:blur(16px)!important;
+  transform-origin:bottom left!important;
+  animation:augustMenuFlow .32s cubic-bezier(.2,.8,.2,1) both!important;
+}
+#plusMenu[hidden]{display:none!important}
+#plusMenu button{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  min-height:48px!important;padding:10px!important;
+  border:1px solid #394650!important;border-radius:14px!important;
+  background:#252e37!important;color:#e9faff!important;
+  font-size:14px!important;text-align:left!important;
+  animation:augustItemFlow .35s both!important;
+  transition:background .2s,transform .2s!important;
+}
+#plusMenu button:active{transform:scale(.96)!important;background:#075568!important}
+#plusMenu button:nth-child(2){animation-delay:.04s!important}
+#plusMenu button:nth-child(3){animation-delay:.08s!important}
+#plusMenu button:nth-child(4){animation-delay:.12s!important}
+#plusMenu button:nth-child(5){animation-delay:.16s!important;grid-column:1/-1}
+@keyframes augustMenuFlow{
+  from{opacity:0;transform:translateY(18px) scale(.92)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes augustItemFlow{
+  from{opacity:0;transform:translateY(9px)}
+  to{opacity:1;transform:translateY(0)}
+}
+#messages{height:68vh!important;border-radius:18px!important;padding:12px!important}
+.msg{border-radius:16px!important;margin:7px 0!important;padding:13px!important}
+#bottomActions button{border-radius:12px!important}
+@media(max-width:480px){
+  #plusMenu{left:12px!important;bottom:120px!important}
+  #form .composeRow{gap:6px!important}
+  #form #plusBtn,#form #sendBtn,#form #liveTalkBtn{
+    flex-basis:42px!important;width:42px!important;height:42px!important;min-width:42px!important
+  }
+}
+
+
+/* FINAL CHATGPT STYLE COMPOSER */
+#form{width:100%;box-sizing:border-box!important;padding:10px!important;background:#171a20!important;border:1px solid #3a414b!important;border-radius:28px!important;box-shadow:0 5px 22px #0005!important}
+#form .composeRow{display:flex!important;align-items:flex-end!important;gap:9px!important;width:100%!important}
+#form #message{flex:1 1 0!important;width:0!important;min-width:0!important;min-height:48px!important;max-height:160px!important;padding:13px 14px!important;background:#252a31!important;border:1px solid #343c47!important;border-radius:22px!important;color:#fff!important;font-size:16px!important;resize:none!important;outline:none!important;box-sizing:border-box!important}
+#form #message:focus{border-color:#00cfe5!important}
+#form #plusBtn,#form #liveTalkBtn,#form #sendBtn{flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#form #plusBtn{background:#252d36!important;color:#00e5ff!important}
+#form #liveTalkBtn{background:#252d36!important;color:#00e5ff!important}
+#form #sendBtn{background:#00cce8!important;color:#071116!important;font-size:23px!important}
+#form #plusBtn:active,#form #liveTalkBtn:active,#form #sendBtn:active{transform:scale(.92)!important}
+#messages{width:100%!important;box-sizing:border-box!important}
+@media(max-width:480px){
+#form{padding:8px!important}
+#form .composeRow{gap:6px!important}
+#form #plusBtn,#form #liveTalkBtn,#form #sendBtn{flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+#form #message{font-size:15px!important;padding:12px!important}
+}
+
+/* AUGUST AI SIGNATURE GLASS COMPOSER */
+#form{
+ background:linear-gradient(125deg,#151e28,#10151c 55%,#14212a)!important;
+ border:1px solid #00dfff66!important;
+ border-radius:32px!important;
+ padding:11px 13px!important;
+ box-shadow:0 8px 30px #0008,0 0 18px #00dfff18,inset 0 1px 0 #ffffff12!important;
+}
+#form:focus-within{
+ border-color:#00e5ff!important;
+ box-shadow:0 0 0 3px #00dfff20,0 8px 32px #0009,0 0 25px #00dfff30!important;
+}
+#form .composeRow{gap:10px!important}
+#form #message{
+ color:#f2faff!important;
+ font-size:16px!important;
+ letter-spacing:.15px!important;
+}
+#form #plusBtn{
+ background:linear-gradient(145deg,#263b49,#182630)!important;
+ border:1px solid #00dfff66!important;
+ box-shadow:0 0 12px #00dfff18!important;
+}
+#form #liveTalkBtn{
+ background:linear-gradient(145deg,#203b43,#172a32)!important;
+ border:1px solid #00dfff66!important;
+ box-shadow:0 0 12px #00dfff16!important;
+}
+#form #sendBtn{
+ background:linear-gradient(145deg,#50efff,#00aeca)!important;
+ box-shadow:0 3px 18px #00dfff55!important;
+}
+#form #plusBtn:hover,#form #liveTalkBtn:hover,#form #sendBtn:hover{
+ filter:brightness(1.15)!important;
+ box-shadow:0 0 20px #00dfff55!important;
+}
+#plusMenu{
+ border-color:#00dfff77!important;
+ box-shadow:0 15px 45px #000b,0 0 22px #00dfff22!important;
+}
+#plusMenu button:hover{
+ background:#174052!important;
+ border-color:#00dfff88!important;
+}
+#messages{
+ border-color:#293b49!important;
+ border-radius:22px!important;
+}
+.msg{box-shadow:0 2px 9px #0003!important}
+
+/* COMPACT SINGLE-LINE PLUS MENU */
+#plusMenu.menu-open{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:7px!important;
+ width:max-content!important;
+ max-width:calc(100vw - 28px)!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ left:0!important;
+ right:auto!important;
+ padding:9px!important;
+ border-radius:20px!important;
+ scrollbar-width:none!important;
+}
+#plusMenu.menu-open::-webkit-scrollbar{display:none!important}
+#plusMenu.menu-open button{
+ flex:0 0 auto!important;
+ width:auto!important;
+ min-width:0!important;
+ min-height:42px!important;
+ padding:8px 11px!important;
+ margin:0!important;
+ border-radius:13px!important;
+ font-size:13px!important;
+ line-height:1.2!important;
+ white-space:nowrap!important;
+}
+
+#plusMenu.menu-open{
+ display:flex!important;flex-flow:row nowrap!important;
+ flex-wrap:nowrap!important;justify-content:flex-start!important;
+ align-items:center!important;gap:6px!important;
+ width:max-content!important;max-width:calc(100vw - 28px)!important;
+ overflow-x:auto!important;overflow-y:hidden!important;
+ white-space:nowrap!important;padding:8px!important;
+ scrollbar-width:none!important;
+}
+#plusMenu.menu-open::-webkit-scrollbar{display:none!important}
+#plusMenu.menu-open button{
+ display:inline-flex!important;flex:0 0 auto!important;
+ width:auto!important;min-width:0!important;
+ min-height:36px!important;padding:7px 9px!important;
+ margin:0!important;font-size:12px!important;
+ white-space:nowrap!important;border-radius:11px!important;
+}
+#plusMenu[hidden]{display:none!important}
+
+/* AUGUST FINAL MOBILE LAYOUT FIX */
+#chatArea{position:relative!important}
+#form{display:block!important;width:100%!important;box-sizing:border-box!important}
+#form .composeRow{
+ display:flex!important;flex-flow:row nowrap!important;
+ align-items:center!important;gap:8px!important;width:100%!important;
+}
+#form #photoBtn,#form #voiceBtn,#form #voiceLanguage{display:none!important}
+#form #message{
+ display:block!important;flex:1 1 0!important;width:0!important;
+ min-width:0!important;min-height:44px!important;max-height:130px!important;
+ padding:11px 13px!important;box-sizing:border-box!important;
+ font-size:15px!important;line-height:1.4!important;
+ overflow-y:auto!important;resize:none!important;
+}
+#form #plusBtn,#form #liveTalkBtn,#form #sendBtn{
+ flex:0 0 42px!important;width:42px!important;
+ min-width:42px!important;height:42px!important;
+ min-height:42px!important;padding:0!important;
+ display:inline-flex!important;align-items:center!important;
+ justify-content:center!important;border-radius:50%!important;
+ white-space:nowrap!important;overflow:hidden!important;
+}
+#form #liveTalkBtn{font-size:0!important}
+#form #liveTalkBtn::before{content:"🎙";font-size:20px!important}
+#form #sendBtn{font-size:22px!important}
+#plusMenu[hidden]{display:none!important}
+#plusMenu.menu-open{
+ position:absolute!important;z-index:200!important;
+ left:10px!important;right:10px!important;
+ bottom:112px!important;width:auto!important;
+ max-width:none!important;box-sizing:border-box!important;
+ display:flex!important;flex-flow:row nowrap!important;
+ align-items:center!important;justify-content:flex-start!important;
+ gap:6px!important;padding:8px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;
+ white-space:nowrap!important;scrollbar-width:none!important;
+ border:1px solid #00dfff77!important;border-radius:17px!important;
+ background:linear-gradient(135deg,#1b2934f5,#10151cf7)!important;
+ box-shadow:0 12px 32px #000b,0 0 18px #00dfff22!important;
+}
+#plusMenu.menu-open::-webkit-scrollbar{display:none!important}
+#plusMenu.menu-open button{
+ flex:0 0 auto!important;width:auto!important;
+ min-width:0!important;min-height:35px!important;
+ padding:7px 9px!important;margin:0!important;
+ font-size:12px!important;white-space:nowrap!important;
+ border-radius:11px!important;
+}
+@media(max-width:480px){
+ #form{padding:8px!important}
+ #form .composeRow{gap:6px!important}
+ #form #plusBtn,#form #liveTalkBtn,#form #sendBtn{
+  flex-basis:39px!important;width:39px!important;
+  min-width:39px!important;height:39px!important;
+ }
+ #plusMenu.menu-open{left:5px!important;right:5px!important;bottom:105px!important}
+}
+
 </style>
 </head>
 <body>
@@ -129,14 +404,18 @@ h2{color:#00e5ff!important;text-shadow:0 0 12px #00e5ff55;letter-spacing:2px}
 </form>
 <button id="authToggle" type="button">Create new account</button>
 <button id="forgotPassword" type="button">Forgot Password?</button>
+<div id="recoveryPanel" hidden>
+  <p>Enter your new password</p>
+  <input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="New password">
+  <button id="saveNewPassword" type="button">Set New Password</button>
+</div>
 <p id="authStatus">Login to continue</p>
 </div>
 <div id="chatArea" hidden>
-<button id="logoutBtn" type="button">Logout</button>
 <div id="messages"></div>
 <p id="status">Ready to chat</p>
 <form id="form">
-<input id="message" placeholder="Type your message..." autocomplete="off" required>
+<div id="attachmentPreview" hidden></div><div class="composeRow"><button type="button" id="plusBtn">＋</button><textarea id="message" placeholder="Message August AI..." rows="1"></textarea>
 <select id="voiceLanguage" aria-label="Voice language">
 <option value="en-IN" selected>English</option>
 <option value="hi-IN">Hindi</option>
@@ -152,22 +431,24 @@ h2{color:#00e5ff!important;text-shadow:0 0 12px #00e5ff55;letter-spacing:2px}
 <option value="ja-JP">Japanese</option>
 <option value="zh-CN">Chinese</option>
 </select>
-<input id="photo" type="file" accept="image/*" hidden>
+<input id="photo" type="file" accept="image/*" capture="environment" hidden><input id="galleryPhoto" type="file" accept="image/*" hidden><input id="video" type="file" accept="video/*" hidden><input id="anyFile" type="file" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" hidden>
 <button type="button" id="photoBtn" title="Attach photo">📎</button>
 <button type="button" id="voiceBtn">🎤</button>
-<button type="button" id="liveTalkBtn" title="Start Live Talk">🎙️ Live Talk</button>
-
-<button type="submit">Send</button>
-</form>
-<button id="selectDelete" type="button">☑️ Select messages to delete</button>
-<button id="deleteSelected" type="button" hidden>🗑️ Delete selected</button>
-<button id="delete">Delete Chat History</button>
+<button type="button" id="liveTalkBtn" title="Start Live Talk">🎙</button><button type="submit" id="sendBtn">➤</button></div></form><div id="plusMenu" hidden>
+<button type="button" data-a="camera">📷 Camera</button>
+<button type="button" data-a="photo">🖼️ Photo</button>
+<button type="button" data-a="video">🎬 Video</button>
+<button type="button" data-a="file">📁 File</button>
+<button type="button" data-a="voice">🎤 Voice</button>
+<button type="button" data-a="select">☑️ Select</button>
+</div><button id="selectDelete" type="button" hidden>Select messages</button><button id="deleteSelected" type="button" hidden>Delete selected</button><div id="bottomActions"><button id="delete" type="button">Delete All</button><button id="logoutBtn" type="button">Logout</button></div>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const messages = document.getElementById("messages");
 
 let sb;
 let authMode = "login";
+let recoveringPassword = false;
 
 (async function setupAuth() {
   const authStatus = document.getElementById("authStatus");
@@ -243,13 +524,43 @@ let authMode = "login";
       }
     });
 
+    document.getElementById("saveNewPassword").addEventListener("click", async () => {
+      const password = document.getElementById("newPassword").value;
+      if (password.length < 6) {
+        authStatus.textContent = "Password kam se kam 6 characters ka hona chahiye.";
+        return;
+      }
+      authStatus.textContent = "Password update ho raha hai...";
+      try {
+        const { error } = await sb.auth.updateUser({ password });
+        if (error) throw error;
+        recoveringPassword = false;
+        document.getElementById("recoveryPanel").hidden = true;
+        document.getElementById("newPassword").value = "";
+        await sb.auth.signOut();
+        authPanel.hidden = false;
+        chatArea.hidden = true;
+        authStatus.textContent = "Password successfully changed. Ab naye password se login karein.";
+      } catch (error) {
+        authStatus.textContent = error.message || "Password update nahi ho saka. Reset link dobara try karein.";
+      }
+    });
+
     async function showSession(session) {
-      authPanel.hidden = !!session;
-      chatArea.hidden = !session;
-      if (session) await loadHistory();
+      authPanel.hidden = recoveringPassword ? false : !!session;
+      chatArea.hidden = recoveringPassword ? true : !session;
+      if (session && !recoveringPassword) await loadHistory();
     }
 
-    sb.auth.onAuthStateChange((_event, session) => {
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        recoveringPassword = true;
+        authPanel.hidden = false;
+        chatArea.hidden = true;
+        document.getElementById("recoveryPanel").hidden = false;
+        authStatus.textContent = "Please enter your new password.";
+        return;
+      }
       showSession(session);
     });
 
@@ -432,38 +743,123 @@ async function loadHistory() {
   }
 }
 
+async function extractVideoFrames(file) {
+  const url = URL.createObjectURL(file);
+  const video = document.createElement("video");
+  video.muted = true;
+  video.preload = "auto";
+  video.src = url;
+
+  try {
+    await new Promise((resolve, reject) => {
+      video.onloadedmetadata = resolve;
+      video.onerror = () => reject(new Error("Video format could not be read."));
+    });
+
+    if (!Number.isFinite(video.duration) || video.duration <= 0) {
+      throw new Error("Video duration could not be detected.");
+    }
+
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 640 / (video.videoWidth || 640));
+    canvas.width = Math.max(1, Math.round((video.videoWidth || 640) * scale));
+    canvas.height = Math.max(1, Math.round((video.videoHeight || 360) * scale));
+    const ctx = canvas.getContext("2d");
+    const frames = [];
+
+    for (const fraction of [0.05, 0.5, 0.95]) {
+      const time = Math.min(video.duration * fraction, Math.max(0, video.duration - 0.05));
+      if (Math.abs(video.currentTime - time) > 0.02) {
+        await new Promise((resolve, reject) => {
+          video.onseeked = resolve;
+          video.onerror = () => reject(new Error("Could not read a video frame."));
+          video.currentTime = time;
+        });
+      }
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      frames.push(canvas.toDataURL("image/jpeg", 0.55));
+    }
+    return frames;
+  } finally {
+    URL.revokeObjectURL(url);
+    video.removeAttribute("src");
+    video.load();
+  }
+}
+
 document.getElementById("form").addEventListener("submit", async event => {
   event.preventDefault();
   const input = document.getElementById("message");
   let message = input.value.trim();
   const photo = document.getElementById("photo").files[0];
-  if (!message && !photo) {
-    statusText.textContent = "Apna sawal likho ya photo select karo.";
+  const videoFile = document.getElementById("video").files[0];
+  const textFile = document.getElementById("anyFile").files[0];
+  const maxSize = 30 * 1024 * 1024;
+
+  if (!message && !photo && !videoFile && !textFile) {
+    statusText.textContent = "Apna sawal likho ya attachment select karo.";
     return;
   }
-  if (!message && photo) message = "Is photo ko dekho aur batao ismein kya hai.";
-  let image = "";
-  if (photo) {
-    if (photo.size > 10 * 1024 * 1024) {
-      statusText.textContent = "Photo 10 MB se chhoti honi chahiye.";
+
+  for (const f of [photo, videoFile, textFile].filter(Boolean)) {
+    if (f.size > maxSize) {
+      statusText.textContent = f.name + " 30 MB limit se bada hai.";
       return;
     }
-    image = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(photo);
-    });
   }
-  addMessage("user", message);
+
+  if (!message) {
+    message = photo ? "Is photo ko dekho aur batao ismein kya hai."
+      : videoFile ? "Is video ka analysis karo."
+      : "Please analyze this file.";
+  }
+
+  let image = "";
+  let videoFrames = [];
+  let fileText = "";
+
+  try {
+    if (photo) {
+      image = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(photo);
+      });
+    }
+    if (videoFile) {
+      statusText.textContent = "Video frames prepare ho rahe hain...";
+      videoFrames = await extractVideoFrames(videoFile);
+    }
+    if (textFile) {
+      const ext = textFile.name.split(".").pop().toLowerCase();
+      if (!["txt","md","csv","json"].includes(ext)) {
+        throw new Error("TXT, MD, CSV aur JSON files supported hain.");
+      }
+      const fullText = await textFile.text();
+      fileText = fullText.slice(0, 100000);
+      if (fullText.length > 100000) {
+        statusText.textContent = "File badi hai; pehle 100,000 characters analyze honge.";
+      }
+    }
+  } catch (error) {
+    statusText.textContent = "Attachment error: " + error.message;
+    return;
+  }
+
+  const names = [photo,videoFile,textFile].filter(Boolean).map(f=>f.name);
+  addMessage("user", message + (names.length ? "\n[Attachment: "+names.join(", ")+"]" : ""));
   input.value = "";
   document.getElementById("photo").value = "";
-  statusText.textContent = "AI is thinking...";
+  document.getElementById("video").value = "";
+  document.getElementById("anyFile").value = "";
+  statusText.textContent = "August AI is analyzing...";
+
   try {
     const res = await apiFetch("/api/chat", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({message, image})
+      body: JSON.stringify({message,image,videoFrames,fileText})
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Request failed");
@@ -472,7 +868,7 @@ document.getElementById("form").addEventListener("submit", async event => {
   } catch (error) {
     statusText.textContent = "Error: " + error.message;
   }
-});
+});;
 
 document.getElementById("delete").addEventListener("click", async () => {
   if (!confirm("Delete all saved chat history?")) return;
@@ -526,7 +922,7 @@ if (voiceBtn) {
       busy = false;
       if (recognition) recognition.abort();
       window.speechSynthesis.cancel();
-      btn.textContent = "🎙️ Live Talk";
+      btn.textContent = "🎙️";
       status.textContent = "Live Talk stopped";
       return;
     }
@@ -537,7 +933,7 @@ if (voiceBtn) {
     }
 
     active = true;
-    btn.textContent = "⏹️ Stop Talk";
+    btn.textContent = "⏹️";
     status.textContent = "Listening... permission allow karo.";
 
     recognition = new SpeechRecognition();
@@ -621,7 +1017,7 @@ if (voiceBtn) {
     try { recognition.start(); }
     catch (error) {
       active = false;
-      btn.textContent = "🎙️ Live Talk";
+      btn.textContent = "🎙️";
       status.textContent = "Mic start nahi hua: " + error.message;
     }
   });
@@ -645,5 +1041,86 @@ document.addEventListener('click', function(e) {
 });
 </script>
 
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const menu=$("plusMenu"), preview=$("attachmentPreview"), photo=$("photo"), video=$("video"), file=$("anyFile"), msg=$("message");
+
+$("plusBtn").onclick=()=>{
+ menu.hidden=!menu.hidden;
+ menu.classList.toggle("menu-open",!menu.hidden);
+ $("plusBtn").classList.toggle("menu-open",!menu.hidden);
+};
+document.addEventListener("click",e=>{
+ if(!menu.contains(e.target)&&e.target!==$("plusBtn")){
+  menu.hidden=true;
+  menu.classList.remove("menu-open");
+  $("plusBtn").classList.remove("menu-open");
+ }
+});
+
+menu.onclick=e=>{
+ const a=e.target.closest("button")?.dataset.a;
+ if(!a)return;
+ menu.hidden=true;
+ if(a==="camera")photo.click();
+ if(a==="video")video.click();
+ if(a==="file")file.click();
+ if(a==="voice")$("voiceBtn").click();
+ if(a==="select")$("selectDelete").click();
+};
+function show(file,kind){
+ preview.replaceChildren();
+ if(!file){preview.hidden=true;return;}
+ preview.hidden=false;
+ if(kind==="image"){
+  const img=document.createElement("img");
+  img.src=URL.createObjectURL(file);img.alt="Photo preview";preview.append(img);
+ }
+ const label=document.createElement("div");
+ label.textContent=kind+": "+file.name+" ("+(file.size/1048576).toFixed(1)+" MB)";
+ preview.append(label);
+}
+photo.onchange=()=>show(photo.files[0],"image");
+video.onchange=()=>{if(video.files[0]){show(video.files[0],"video");$("status").textContent="Video ready. Ask August AI about it.";}};
+file.onchange=()=>{if(file.files[0]){show(file.files[0],"file");$("status").textContent="Text file ready. Ask a question and send.";}};
+msg.addEventListener("input",()=>{msg.style.height="auto";msg.style.height=Math.min(msg.scrollHeight,180)+"px";});
+msg.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("form").requestSubmit();}});
+const bottom=$("bottomActions");
+bottom.append($("delete"),$("logoutBtn"));
+$("form").addEventListener("submit",()=>setTimeout(()=>{
+ if(!msg.value.trim()&&!photo.files[0]){preview.hidden=true;preview.replaceChildren();msg.style.height="auto";}
+},300));
+})();
+</script>
+<script>
+(()=>{
+ const menu=document.getElementById("plusMenu");
+ const gallery=document.getElementById("galleryPhoto");
+ const photo=document.getElementById("photo");
+ if(!menu||!gallery||!photo)return;
+ menu.querySelector('[data-a="photo"]')?.addEventListener("click",()=>{
+   menu.classList.remove("menu-open");
+   menu.hidden=true;
+   gallery.click();
+ });
+ gallery.addEventListener("change",()=>{
+   if(!gallery.files?.length)return;
+   const dt=new DataTransfer();
+   [...gallery.files].forEach(file=>dt.items.add(file));
+   photo.files=dt.files;
+   photo.dispatchEvent(new Event("change",{bubbles:true}));
+ });
+})();
+</script>
 </body>
 </html>
+<style>
+#form #liveTalkBtn{font-size:0!important;overflow:hidden!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important}
+#form #liveTalkBtn::before{content:"🎙️";font-size:20px!important}
+</style>
+<style>
+#form #liveTalkBtn{font-size:0!important;overflow:hidden!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important}
+#form #liveTalkBtn::before{content:"🎙️";font-size:20px!important}
+</style>
