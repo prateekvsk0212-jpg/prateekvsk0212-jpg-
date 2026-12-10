@@ -438,6 +438,8 @@ h2{color:#00e5ff!important;text-shadow:0 0 12px #00e5ff55;letter-spacing:2px}
 <button type="button" data-a="camera">📷 Camera</button>
 <button type="button" data-a="photo">🖼️ Photo</button>
 <button type="button" data-a="video">🎬 Video</button>
+<button type="button" data-a="createImage">✨ Create Image</button>
+<button type="button" data-a="createVideo">🎥 Create Video</button>
 <button type="button" data-a="file">📁 File</button>
 <button type="button" data-a="voice">🎤 Voice</button>
 <button type="button" data-a="select">☑️ Select</button>
@@ -1224,13 +1226,87 @@ $("form").addEventListener("submit",()=>setTimeout(()=>{
  });
 })();
 </script>
+
+<style id="AUGUST_CREATION_UI">
+/* Larger conversation space */
+#messages {
+  height: 74vh !important;
+  min-height: 380px !important;
+  max-height: calc(100dvh - 190px) !important;
+  padding: 16px !important;
+  scroll-behavior: smooth !important;
+}
+
+/* Premium feature menu */
+#plusMenu.menu-open {
+  gap: 9px !important;
+  padding: 11px !important;
+  background: linear-gradient(145deg,#17232e,#10151d) !important;
+  border: 1px solid #00dfff88 !important;
+  box-shadow: 0 12px 35px #000c,0 0 22px #00dfff25 !important;
+}
+
+#plusMenu.menu-open button {
+  min-height: 42px !important;
+  padding: 10px 13px !important;
+  border: 1px solid #354958 !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg,#253440,#18232d) !important;
+  color: #eafaff !important;
+  font-weight: 600 !important;
+  transition: .2s ease !important;
+}
+
+#plusMenu.menu-open button[data-a="createImage"],
+#plusMenu.menu-open button[data-a="createVideo"] {
+  background: linear-gradient(135deg,#07566a,#173b59) !important;
+  border-color: #00dfff99 !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 12px #00dfff18 !important;
+}
+
+#plusMenu.menu-open button:active {
+  transform: scale(.95) !important;
+}
+
+@media(max-width:480px) {
+  #messages {
+    height: 72vh !important;
+    min-height: 340px !important;
+  }
+}
+</style>
+
+<style>
+#form #liveTalkBtn{font-size:0!important;overflow:hidden!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important}
+#form #liveTalkBtn::before{content:"🎙️";font-size:20px!important}
+</style>
+<style>
+#form #liveTalkBtn{font-size:0!important;overflow:hidden!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important}
+#form #liveTalkBtn::before{content:"🎙️";font-size:20px!important}
+</style>
+
+<script id="AUGUST_CREATION_MENU">
+(() => {
+  const menu = document.getElementById("plusMenu");
+  const msg = document.getElementById("message");
+  const status = document.getElementById("status");
+  if (!menu || !msg) return;
+
+  menu.addEventListener("click", e => {
+    const action = e.target.closest("button")?.dataset.a;
+    if (action === "createImage") {
+      msg.value = "Create an image: ";
+      msg.focus();
+      status.textContent = "Image creation selected. Generation service connection is required.";
+    }
+    if (action === "createVideo") {
+      msg.value = "Create a video: ";
+      msg.focus();
+      status.textContent = "Video creation selected. Generation service connection is required.";
+    }
+  });
+})();
+</script>
 </body>
 </html>
-<style>
-#form #liveTalkBtn{font-size:0!important;overflow:hidden!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important}
-#form #liveTalkBtn::before{content:"🎙️";font-size:20px!important}
-</style>
-<style>
-#form #liveTalkBtn{font-size:0!important;overflow:hidden!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important}
-#form #liveTalkBtn::before{content:"🎙️";font-size:20px!important}
-</style>

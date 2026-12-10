@@ -12,7 +12,17 @@ baseURL: "https://api.groq.com/openai/v1"
 const HISTORY_FILE = "./history.json";
 
 app.use(express.json({ limit: "80mb" }));
-app.use(express.static("public"));
+app.use(express.static("public", {
+  etag: true,
+  lastModified: true,
+  setHeaders(res, filePath) {
+    if (filePath.endsWith("index.html")) {
+      res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    } else {
+      res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+    }
+  }
+}));
 
 app.get("/api/config", (req, res) => res.json({
   supabaseUrl: process.env.SUPABASE_URL,
@@ -90,7 +100,21 @@ app.delete("/api/history", async (req, res) => {
 app.post("/api/chat", async (req, res) => {
   try {
     const message = String(req.body.message || "").trim();
+    const images = Array.isArray(req.body.images)
+      ? req.body.images.filter(url =>
+          typeof url === "string" &&
+          /^data:image\/(jpeg|png|webp);base64,/.test(url) &&
+          url.length < 14000000
+        ).slice(0, 5)
+      : [];
     const image = typeof req.body.image === "string" ? req.body.image : "";
+    const imagePaths = Array.isArray(req.body.imagePaths)
+      ? req.body.imagePaths.filter(path =>
+          typeof path === "string" &&
+          path.startsWith(req.user.id + "/") &&
+          !path.includes("..")
+        ).slice(0, 5)
+      : [];
     const videoFrames = Array.isArray(req.body.videoFrames)
       ? req.body.videoFrames.filter(frame =>
           typeof frame === "string" &&
@@ -98,7 +122,7 @@ app.post("/api/chat", async (req, res) => {
           frame.length < 4000000
         ).slice(0, 3)
       : [];
-    const visualInputs = image ? [image] : videoFrames;
+    const visualInputs = images.length ? images : image ? [image] : videoFrames;
     const fileText = typeof req.body.fileText === "string" ? req.body.fileText : "";
     if (fileText.length > 100000) {
       return res.status(400).json({ error: "File text is too large." });
@@ -241,7 +265,7 @@ CURRENT INDIA DATE AND TIME: ${currentDateTime}
 
 TAVILY LIVE SEARCH RESULTS:
 ${tavilySearchContext}` },
-        ...previousHistory.filter(item => item.role === "user" || item.role === "assistant").slice(-8).map(item => ({ role: item.role, content: item.content })), 
+        ...previousHistory.filter(item => item.role === "user" || item.role === "assistant").slice(-8).map(item => ({ role: item.role, content: String(item.content).replace(/\n\[AUGUST_IMAGES:.*\]$/s, "") })),
         { role: "user", content: visualInputs.length ? [{ type: "text", text: userPrompt + (videoFrames.length ? " Analyze these video frames in their presented order. They are sampled from the beginning, middle, and end of the video." : "") }, ...visualInputs.map(url => ({ type: "image_url", image_url: { url } }))] : userPrompt }
       ]
     });
@@ -253,7 +277,7 @@ ${tavilySearchContext}` },
     }
     const answer = String(rawContent).trim();
     const { error: userSaveError } = await req.supabase.from("chat_history")
-      .insert({ user_id: req.user.id, role: "user", content: userPrompt });
+      .insert({ user_id: req.user.id, role: "user", content: userPrompt + (imagePaths.length ? "\\n[AUGUST_IMAGES:" + JSON.stringify(imagePaths) + "]" : "") });
     if (userSaveError) throw userSaveError;
 
     const { error: answerSaveError } = await req.supabase.from("chat_history")
